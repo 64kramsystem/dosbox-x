@@ -47,6 +47,7 @@ enum LOG_TYPES {
     LOG_VGAGFX,
     LOG_VGAMISC,
     LOG_VOODOO,
+    LOG_REMOTE,
     LOG_MAX
 };
 
