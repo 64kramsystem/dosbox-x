@@ -20,6 +20,8 @@
 #include "dosbox.h"
 #if C_DEBUG
 #include <algorithm>
+#include <atomic>
+#include <mutex>
 #include <chrono>
 #include <thread>
 #include <cctype>
@@ -203,7 +205,9 @@ static void LogBIOSMem(void);
 
 #if C_REMOTEDEBUG
 static GDBServer* gdbServer = nullptr;
-static bool gdb_break_on_exec = false;  // Flag for GDB-aware program execution
+static std::atomic<bool> gdb_break_on_exec{false};  // Flag for GDB-aware program execution
+static std::mutex gdb_exec_mutex;
+static bool gdb_exec_dos_available = false;
 static bool gdb_cpu_paused = false;     // CPU paused waiting for GDB command
 static void DEBUG_GDBSendHitReply(void);
 // A GDB step handed a callback or loop exit to the main loop; report the
@@ -6210,11 +6214,10 @@ void DEBUG_CheckExecuteBreakpoint(uint16_t seg, uint32_t off)
     }
 #  if C_REMOTEDEBUG
     // GDB-aware break on exec (from QMP debug-execute)
-    if (gdb_break_on_exec) {
+    if (gdb_break_on_exec.exchange(false)) {
         LOG(LOG_REMOTE, LOG_DEBUG)("DEBUG: GDB break on exec at %04X:%08X", seg, off);
 		CBreakpoint::AddBreakpoint(seg,off,true);
 		CBreakpoint::ActivateBreakpointsExceptAt(SegPhys(cs)+reg_eip);
-        gdb_break_on_exec = false;  // only the next program start
     }
 #  endif
 # endif
@@ -7212,9 +7215,20 @@ static void DEBUG_GDBHandleDisconnect(void) {
      return gdbServer != nullptr && gdbServer->is_running() && gdbServer->has_client();
  }
 
- void DEBUG_SetGDBBreakOnExec(bool enable) {
-     gdb_break_on_exec = enable;
+ bool DEBUG_SetGDBBreakOnExec(bool enable) {
+     {
+         std::lock_guard<std::mutex> lock(gdb_exec_mutex);
+         if (enable && !gdb_exec_dos_available) return false;
+         gdb_break_on_exec = enable;
+     }
      LOG(LOG_REMOTE, LOG_DEBUG)("DEBUG: GDB break on exec %s", enable ? "enabled" : "disabled");
+     return true;
+ }
+
+ void DEBUG_SetDOSKernelAvailable(bool available) {
+     std::lock_guard<std::mutex> lock(gdb_exec_mutex);
+     gdb_exec_dos_available = available;
+     if (!available) gdb_break_on_exec = false;
  }
 #endif /* C_REMOTEDEBUG */
 

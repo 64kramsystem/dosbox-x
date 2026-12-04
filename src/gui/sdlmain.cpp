@@ -8101,6 +8101,9 @@ bool VM_Boot_DOSBox_Kernel() {
 
         DispatchVMEvent(VM_EVENT_DOS_SURPRISE_REBOOT); // <- apparently we rebooted without any notification (such as jmp'ing to FFFF:0000)
 
+#if C_REMOTEDEBUG
+        DEBUG_SetDOSKernelAvailable(false);
+#endif
         dos_kernel_disabled = true;
 
 #if DOSBOXMENU_TYPE == DOSBOXMENU_HMENU
@@ -8116,6 +8119,9 @@ bool VM_Boot_DOSBox_Kernel() {
 
         /* DOS kernel init */
         dos_kernel_disabled = false; // FIXME: DOS_Init should install VM callback handler to set this
+#if C_REMOTEDEBUG
+        DEBUG_SetDOSKernelAvailable(true);
+#endif
         void DOS_Startup(Section* sec);
         DOS_Startup(NULL);
         maincp = 0;
@@ -10573,6 +10579,9 @@ fresh_boot:
             /* set the "disable DOS kernel" flag so other parts of this program
              * do not attempt to manipulate now-defunct parts of the kernel
              * such as the environment block */
+#if C_REMOTEDEBUG
+            DEBUG_SetDOSKernelAvailable(false);
+#endif
             dos_kernel_disabled = true;
 
             std::string core(static_cast<Section_prop *>(control->GetSection("cpu"))->Get_string("core"));

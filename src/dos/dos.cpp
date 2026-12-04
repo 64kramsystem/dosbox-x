@@ -30,6 +30,7 @@
 
 #include "control.h"
 #include "dosbox.h"
+#include "debug.h"
 #include "dos_inc.h"
 #include "bios_disk.h"
 #include "bios.h"
@@ -6134,6 +6135,9 @@ namespace
 				READ_POD( &bootdrive, bootdrive );
 				bool olddisable = dos_kernel_disabled;
 				READ_POD( &dos_kernel_disabled, dos_kernel_disabled );
+#if C_REMOTEDEBUG
+				DEBUG_SetDOSKernelAvailable(!dos_kernel_disabled);
+#endif
 				if (!olddisable && dos_kernel_disabled) DispatchVMEvent(VM_EVENT_DOS_EXIT_KERNEL);
 
 				POD_Load_DOS_Devices(stream);

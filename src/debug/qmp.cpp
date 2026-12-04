@@ -972,8 +972,10 @@ void QMPServer::handle_debug_break_on_exec(const std::string& cmd) {
 
     LOG(LOG_REMOTE, LOG_NORMAL)("QMP: debug-break-on-exec enabled=%s", enabled ? "true" : "false");
 
-    // Set the flag in the debugger
-    DEBUG_SetGDBBreakOnExec(enabled);
+    if (!DEBUG_SetGDBBreakOnExec(enabled)) {
+        send_error("GenericError", "Break on EXEC requires DOSBox-X's built-in DOS kernel");
+        return;
+    }
 
     // Return current state
     std::ostringstream response;

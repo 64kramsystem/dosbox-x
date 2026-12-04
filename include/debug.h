@@ -95,7 +95,8 @@ bool DEBUG_IsGDBClientConnected();
 bool DEBUG_IsGDBStopped();  // A GDB client holds the CPU stopped
 
 // GDB-aware program execution (for QMP debug-execute)
-void DEBUG_SetGDBBreakOnExec(bool enable); // Set flag to break at entry for GDB
+bool DEBUG_SetGDBBreakOnExec(bool enable);
+void DEBUG_SetDOSKernelAvailable(bool available);
 #endif
 
 extern Bitu cycle_count;
