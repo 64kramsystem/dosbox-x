@@ -1334,7 +1334,7 @@ void swapInDrive(int drive, unsigned int position=0) {
     if(swapPosition < 0 || swapPosition >= MAX_SWAPPABLE_DISKS || diskSwap[swapPosition] == NULL) swapPosition = 0;
     swapInDisks(drive);
     swapping_requested = true;
-    DriveManager::CycleDisks(drive, true, position);
+    DriveManager::CycleDisks(drive, true, false, position);
     /* Hack/feature: rescan all disks as well */
     LOG_MSG("Diskcaching reset for drive %c.", drive+'A');
     if (Drives[drive] != NULL) {

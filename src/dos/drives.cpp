@@ -477,7 +477,7 @@ void DriveManager::CycleDisks(int drive, bool notify, bool rev, unsigned int pos
 			imageDiskList[drive] = newFat ? newFat->loadedDisk : NULL;
 
 			if (imageDiskList[drive] != NULL) imageDiskList[drive]->Addref();
-			if ((drive == 2 || drive == 3) && imageDiskList[drive]->hardDrive) updateDPT();
+			if ((drive == 2 || drive == 3) && imageDiskList[drive] && imageDiskList[drive]->hardDrive) updateDPT();
 		}
 
 		// copy working directory, acquire system resources and finally switch to next drive
